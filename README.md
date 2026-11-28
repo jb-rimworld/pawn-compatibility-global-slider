@@ -82,16 +82,25 @@ current global values once.
 
 ## Building
 
-Source is in `Source/GlobalAdjuster/`. Output goes to `1.6/Assemblies/`.
+Source is in `Source/GlobalAdjuster/`. One source, two builds; `LoadFolders.xml`
+loads `Common` (texts) plus the version folder on both 1.6 and 1.7.
 
 ```sh
 export PATH="$HOME/.dotnet:$PATH"
-cd "Source/GlobalAdjuster"
-dotnet build -c Release
+# RimWorld 1.7 (net10.0, against the installed 1.7 game) -> 1.7/Assemblies
+dotnet build Source/GlobalAdjuster/PawnCompatibilityGlobalAdjuster.rw17.csproj -c Release
+# RimWorld 1.6 (net472, against the REAL 1.6.4871 game DLLs) -> 1.6/Assemblies
+Source/build16.sh [<RimWorldMac.app>/Contents/Resources/Data/Managed]
 ```
 
-Reference paths in the `.csproj` point at the RimWorld managed assemblies and
-the Harmony workshop DLL via `$(HOME)`; adjust if your install moves.
+`build16.sh` defaults to the downloaded 1.6 game in `~/Library/Caches/RW16`
+(see `_Tools/rw16/README.md` in the mods folder) and Harmony's `1.6/Assemblies`
+from the Workshop. The build is deterministic. It also rewrites
+`Source/Frozen16.sha256`, the hash list of `1.6/` that the JB release check
+(`JBFramework/tools/release.py`) compares the shipped 1.6 folder against, since
+that tool cannot build 1.6 against the real game itself.
+
+Reference paths in the `.csproj` files use `$(HOME)`; adjust if your install moves.
 
 Requires: Harmony, Pawn Compatibility Editor. Load this mod **after** both.
 

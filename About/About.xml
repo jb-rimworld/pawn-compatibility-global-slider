@@ -2,7 +2,7 @@
 <ModMetaData>
     <name>Pawn Compatibility Editor - Global Slider</name>
     <author>juliusberger00</author>
-    <modVersion>1.1.0</modVersion>
+    <modVersion>1.1.1</modVersion>
     <packageId>juliusberger00.pawncompatibilityglobaladjuster</packageId>
     <url>https://github.com/jb-rimworld/pawn-compatibility-global-slider</url>
     <supportedVersions>
@@ -48,7 +48,7 @@ While Auto is on, the dialog's Apply button is replaced by a notice. Manual per-
 
 == COMPATIBILITY ==
 
-- Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested.
+- Built and tested on RimWorld 1.7. The 1.6 build runs the same code and was checked in RimWorld 1.6.4871 (loading, settings, the global slider); 1.6 stays best effort.
 - Requires Harmony and Pawn Compatibility Editor by Jomar (the 1.7 version works). Load this mod after both.
 - The mod finds the base mod's dialog and store by name. If a future update renames them, or the base mod is missing, you get a yellow warning in the log instead of a crash, and the slider politely stops showing up.
 - Adds no defs. It writes one small node of its own into the save (Auto switch, target, exemption). That node is not a game component, so removing the mod mid-save leaves no error; adding it later starts the save from your defaults.

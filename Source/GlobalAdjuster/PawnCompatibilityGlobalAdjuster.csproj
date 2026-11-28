@@ -1,4 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
+    <!-- RimWorld 1.6 build (net472, Unity/Mono): the same source as the 1.7 build (PawnCompatibilityGlobalAdjuster.rw17.csproj),
+         into ../../1.6/Assemblies. Compiled against the REAL 1.6.4871 game DLLs, not reference assemblies:
+           ../build16.sh                     (build + refresh ../Frozen16.sha256, the hash list the JB release check compares 1.6 against)
+           dotnet build PawnCompatibilityGlobalAdjuster.csproj -c Release [-p:Rw16Managed=<RimWorldMac.app>/Contents/Resources/Data/Managed]
+         Rw16Managed defaults to the downloaded 1.6 game in ~/Library/Caches/RW16 (Steam depot, public branch 1.6.4871).
+         Jomar's Pawn Compatibility Editor is not referenced: the mod reaches it by name (BaseModAccess.cs). -->
     <PropertyGroup>
         <OutputType>Library</OutputType>
         <RootNamespace>PawnCompatibilityGlobalAdjuster</RootNamespace>
@@ -10,10 +16,14 @@
         <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
         <DebugType>none</DebugType>
         <DebugSymbols>false</DebugSymbols>
+        <Deterministic>true</Deterministic>
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
         <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
         <OutputPath>../../1.6/Assemblies/</OutputPath>
         <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+        <GenerateDependencyFile>false</GenerateDependencyFile>
+        <Rw16Managed Condition="'$(Rw16Managed)' == ''">$(HOME)/Library/Caches/RW16/RimWorldMac.app/Contents/Resources/Data/Managed</Rw16Managed>
+        <Rw16Harmony Condition="'$(Rw16Harmony)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/workshop/content/294100/2009463077/1.6/Assemblies/0Harmony.dll</Rw16Harmony>
     </PropertyGroup>
 
     <ItemGroup>
@@ -22,25 +32,19 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Reference Include="0Harmony">
-            <HintPath>$(HOME)/Library/Application Support/Steam/steamapps/workshop/content/294100/2009463077/Current/Assemblies/0Harmony.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Assembly-CSharp">
-            <HintPath>$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app/Contents/Resources/Data/Managed/Assembly-CSharp.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="UnityEngine.CoreModule">
-            <HintPath>$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app/Contents/Resources/Data/Managed/UnityEngine.CoreModule.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="UnityEngine.IMGUIModule">
-            <HintPath>$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app/Contents/Resources/Data/Managed/UnityEngine.IMGUIModule.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="UnityEngine.TextRenderingModule">
-            <HintPath>$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app/Contents/Resources/Data/Managed/UnityEngine.TextRenderingModule.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
+        <Reference Include="0Harmony"><HintPath>$(Rw16Harmony)</HintPath><Private>False</Private></Reference>
+        <Reference Include="Assembly-CSharp"><HintPath>$(Rw16Managed)/Assembly-CSharp.dll</HintPath><Private>False</Private></Reference>
+        <Reference Include="UnityEngine.CoreModule"><HintPath>$(Rw16Managed)/UnityEngine.CoreModule.dll</HintPath><Private>False</Private></Reference>
+        <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(Rw16Managed)/UnityEngine.IMGUIModule.dll</HintPath><Private>False</Private></Reference>
+        <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(Rw16Managed)/UnityEngine.TextRenderingModule.dll</HintPath><Private>False</Private></Reference>
     </ItemGroup>
+
+    <!-- the 1.7 project's restore/build output lives in obj17/ next to this project: never compile it here -->
+    <ItemGroup><Compile Remove="obj17/**" /></ItemGroup>
+
+    <Target Name="Rw16Check" BeforeTargets="BeforeBuild">
+        <Error Condition="!Exists('$(Rw16Managed)/Assembly-CSharp.dll')"
+               Text="RimWorld 1.6 game DLLs not found in $(Rw16Managed). Pass -p:Rw16Managed=&lt;RimWorldMac.app&gt;/Contents/Resources/Data/Managed of a 1.6.4871 game." />
+        <Error Condition="!Exists('$(Rw16Harmony)')" Text="Harmony for 1.6 not found at $(Rw16Harmony) (Workshop 2009463077). Pass -p:Rw16Harmony=..." />
+    </Target>
 </Project>
